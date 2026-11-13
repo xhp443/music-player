@@ -53,7 +53,13 @@ export function AppSidebar() {
       <SidebarContent className="mt-2">
         {NAV_GROUPS.map(group => (
           <SidebarGroup key={group.title}>
-            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+            <SidebarGroupLabel
+              className={cn({
+                'pointer-events-none': !open
+              })}
+            >
+              {group.title}
+            </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
                 {group.items.map(item => (

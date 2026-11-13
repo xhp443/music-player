@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import React from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { appWindow, isMacOS } from '@/lib/window'
 
 export function AppTitlebar() {
@@ -48,51 +49,81 @@ export function AppTitlebar() {
 
   return (
     <div data-tauri-drag-region className="flex h-titlebar shrink-0 items-center px-4" data-slot="app-titlebar">
-      <Button
-        aria-label="返回"
-        size="icon-sm"
-        variant="secondary"
-        onClick={() => {
-          router.back()
-        }}
-      >
-        <ChevronLeftIcon />
-      </Button>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              aria-label="返回"
+              size="icon-sm"
+              variant="secondary"
+              onClick={() => {
+                router.back()
+              }}
+            >
+              <ChevronLeftIcon />
+            </Button>
+          }
+        />
+        <TooltipContent side="right">返回</TooltipContent>
+      </Tooltip>
 
       <div className="z-50 ml-auto flex gap-2 transition-opacity macos:hidden">
-        <Button
-          aria-label="最小化"
-          className="bg-transparent! not-hover:opacity-50"
-          size="icon"
-          variant="ghost"
-          onClick={() => {
-            void appWindow.minimize()
-          }}
-        >
-          <MinusIcon />
-        </Button>
-        <Button
-          aria-label={isMaximized ? '恢复' : '最大化'}
-          className="bg-transparent! not-hover:opacity-50"
-          size="icon"
-          variant="ghost"
-          onClick={() => {
-            void toggleMaximize()
-          }}
-        >
-          {isMaximized ? <MinimizeIcon /> : <MaximizeIcon />}
-        </Button>
-        <Button
-          aria-label="关闭"
-          className="bg-transparent! not-hover:opacity-50"
-          size="icon"
-          variant="ghost"
-          onClick={() => {
-            void appWindow.close()
-          }}
-        >
-          <XIcon />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                aria-label="最小化"
+                className="bg-transparent! not-hover:opacity-50"
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  void appWindow.minimize()
+                }}
+              >
+                <MinusIcon />
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">最小化</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                aria-label={isMaximized ? '恢复' : '最大化'}
+                className="bg-transparent! not-hover:opacity-50"
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  void toggleMaximize()
+                }}
+              >
+                {isMaximized ? <MinimizeIcon /> : <MaximizeIcon />}
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">{isMaximized ? '恢复' : '最大化'}</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                aria-label="关闭"
+                className="bg-transparent! not-hover:opacity-50"
+                size="icon"
+                variant="ghost"
+                onClick={() => {
+                  void appWindow.close()
+                }}
+              >
+                <XIcon />
+              </Button>
+            }
+          />
+          <TooltipContent side="bottom">关闭</TooltipContent>
+        </Tooltip>
       </div>
     </div>
   )

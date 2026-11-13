@@ -5,6 +5,7 @@ import { Repeat1Icon, RepeatIcon, ShuffleIcon } from 'lucide-react'
 import { useShallow } from 'zustand/shallow'
 
 import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { PlayMode as PlayModeType, usePlayerStore } from '@/store/player'
 
 const PLAY_MODES = {
@@ -19,15 +20,23 @@ export function PlayMode() {
   const { icon: Icon, label, next } = PLAY_MODES[playMode]
 
   return (
-    <Button
-      aria-label={label}
-      size="icon"
-      variant="ghost"
-      onClick={() => {
-        setPlayMode(next)
-      }}
-    >
-      <Icon />
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        closeOnClick={false}
+        render={
+          <Button
+            aria-label={label}
+            size="icon"
+            variant="ghost"
+            onClick={() => {
+              setPlayMode(next)
+            }}
+          >
+            <Icon />
+          </Button>
+        }
+      />
+      <TooltipContent side="top">{label}</TooltipContent>
+    </Tooltip>
   )
 }

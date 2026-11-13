@@ -49,6 +49,9 @@ export function PlayListMenu() {
       }}
     >
       <DropdownMenuTrigger
+        openOnHover
+        closeDelay={0}
+        delay={100}
         render={
           <Button aria-label="播放列表" size="icon" variant="ghost">
             <ListVideoIcon />

@@ -39,7 +39,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
               revalidateOnReconnect: false
             }}
           >
-            <TooltipProvider>
+            <TooltipProvider delay={600}>
               <AppSidebarProvider>
                 <AppSidebar />
               </AppSidebarProvider>
