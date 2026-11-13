@@ -43,30 +43,21 @@
     "zustand": "catalog:"
   },
   "devDependencies": {
-    "@eslint/js": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@tauri-apps/api": "catalog:",
     "@tauri-apps/cli": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@xhp443/eslint-config": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
     "eslint": "catalog:",
-    "eslint-config-next": "catalog:",
-    "eslint-config-prettier": "catalog:",
-    "eslint-plugin-perfectionist": "catalog:",
-    "eslint-plugin-prettier": "catalog:",
-    "eslint-plugin-react": "catalog:",
-    "eslint-plugin-react-hooks": "catalog:",
-    "eslint-plugin-unused-imports": "catalog:",
-    "globals": "catalog:",
     "npm-check-updates": "catalog:",
-    "prettier": "catalog:",
     "postcss": "catalog:",
+    "prettier": "catalog:",
     "prettier-plugin-tailwindcss": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:",
-    "typescript-eslint": "catalog:"
+    "typescript": "catalog:"
   },
   "packageManager": "pnpm@12.18.0"
 }
