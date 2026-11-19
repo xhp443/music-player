@@ -1,9 +1,10 @@
 'use client'
 
-import { convertFileSrc } from '@tauri-apps/api/core'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
+
+import { convertFileSrc } from '@tauri-apps/api/core'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PlayStatistics } from '@/tauri/statistics'

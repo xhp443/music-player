@@ -1,8 +1,9 @@
 'use client'
 
+import useSWR from 'swr'
+
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import useSWR from 'swr'
 
 import { listSongs } from '@/tauri/song'
 

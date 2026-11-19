@@ -15,6 +15,18 @@
   }
 }
 
+/** shadcn label component */
+[data-slot='label'],
+[data-slot='field-label'] {
+  &[aria-required='true'] {
+    @apply relative self-start;
+    &::after {
+      content: '*';
+      @apply absolute top-0 -left-2.5 text-rose-500;
+    }
+  }
+}
+
 @theme {
   --animate-spin: spin 30s linear infinite;
 }

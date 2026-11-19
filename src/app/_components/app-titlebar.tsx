@@ -1,8 +1,9 @@
 'use client'
 
+import React from 'react'
+
 import { ChevronLeftIcon, MaximizeIcon, MinimizeIcon, MinusIcon, XIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import React from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -67,7 +68,7 @@ export function AppTitlebar() {
         <TooltipContent side="right">返回</TooltipContent>
       </Tooltip>
 
-      <div className="z-50 ml-auto flex gap-2 transition-opacity macos:hidden">
+      <div className="z-100 ml-auto flex gap-2 transition-opacity macos:hidden">
         <Tooltip>
           <TooltipTrigger
             render={

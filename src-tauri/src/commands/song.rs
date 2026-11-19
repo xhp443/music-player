@@ -1,7 +1,13 @@
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 use crate::{
-    commands::blocking, database::Db, error::AppResult, models::page::Page, models::song::Song,
+    commands::blocking,
+    database::Db,
+    error::AppResult,
+    models::{
+        page::Page,
+        song::{Song, SongTagPatch, SongTags},
+    },
     services::song,
 };
 
@@ -24,4 +30,26 @@ pub async fn list_all_songs(db: State<'_, Db>, keyword: Option<String>) -> AppRe
     let db = db.inner().clone();
 
     blocking(move || song::list_all(&db, keyword.as_deref())).await
+}
+
+/// 读取音频文件里的标签，供编辑表单回填。
+#[tauri::command]
+pub async fn get_song_tags(db: State<'_, Db>, song_id: i64) -> AppResult<SongTags> {
+    let db = db.inner().clone();
+
+    blocking(move || song::read_tags(&db, song_id)).await
+}
+
+/// 修改音频文件里的标签，直接写回源文件并同步数据库。
+#[tauri::command]
+pub async fn update_song_tags(
+    app: AppHandle,
+    db: State<'_, Db>,
+    song_id: i64,
+    tags: SongTagPatch,
+) -> AppResult<Song> {
+    let db = db.inner().clone();
+    let cover_dir = app.path().app_data_dir()?.join("covers");
+
+    blocking(move || song::update_tags(&db, &cover_dir, song_id, &tags)).await
 }

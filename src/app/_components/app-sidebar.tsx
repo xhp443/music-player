@@ -1,10 +1,11 @@
 'use client'
 
+import Link from 'next/link'
+import React from 'react'
+
 import { cn } from 'cn'
 import { ChartPieIcon, Disc2Icon, EighthNotesIcon, FolderIcon, MicVocalIcon, ScanSearchIcon, SettingsIcon } from 'lucide-react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React from 'react'
 
 import {
   Sidebar,

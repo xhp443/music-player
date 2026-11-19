@@ -174,7 +174,7 @@ fn index_file(
         duration_ms: tags.duration_ms,
         file_modified_at,
         file_size,
-        folder_id,
+        folder_id: Some(folder_id),
         lyrics_path,
         path: normalized_path,
         quality: tags.quality,

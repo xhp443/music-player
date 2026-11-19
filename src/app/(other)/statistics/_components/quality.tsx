@@ -1,11 +1,12 @@
 'use client'
 
+import React from 'react'
+
 import { EChartsCoreOption } from 'echarts'
 import { PieChart } from 'echarts/charts'
 import { LegendComponent, TooltipComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 import { useTheme } from 'next-themes'
-import React from 'react'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useECharts } from '@/hooks/use-echarts'

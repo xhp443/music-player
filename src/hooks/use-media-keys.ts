@@ -1,5 +1,6 @@
-import { listen } from '@tauri-apps/api/event'
 import React from 'react'
+
+import { listen } from '@tauri-apps/api/event'
 
 import { isTauriRuntime } from '@/lib/window'
 

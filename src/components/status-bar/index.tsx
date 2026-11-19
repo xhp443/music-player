@@ -1,13 +1,14 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
+
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { cn } from 'cn'
 import { pick } from 'es-toolkit'
 import { PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import Image from 'next/image'
-import Link from 'next/link'
-import React from 'react'
 import { useShallow } from 'zustand/shallow'
 
 import { PlayerView, PlayerViewActions } from '@/components/player-view'

@@ -1,42 +1,44 @@
 'use client'
 
-import { CellContext, createColumnHelper } from '@tanstack/react-table'
-import { convertFileSrc } from '@tauri-apps/api/core'
-import { cn } from 'cn'
-import { PlayIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
-import { useAsyncFn } from 'react-use'
 
+import { createColumnHelper } from '@tanstack/react-table'
+import { convertFileSrc } from '@tauri-apps/api/core'
+import { cn } from 'cn'
+
+import { DataTable, dataTableFeatures } from '@/components/data-table'
 import { formatDuration } from '@/lib/format'
-import { usePlayerStore } from '@/store/player'
 import { Song } from '@/tauri/song'
 
-import { DataTable, DataTableContext, dataTableFeatures } from './data-table'
+import { CellBodyIndex, CellBodyIndexDialog } from './cell-body-index'
+import { CellHeaderIndex } from './cell-header-index'
 import { QualityBadge } from './quality-badge'
-import { Button } from './ui/button'
-import { Spinner } from './ui/spinner'
-
-const columnHelper = createColumnHelper<typeof dataTableFeatures, Song>()
-const titleCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
 
 interface SongTableContextValue {
+  /**
+   * 刷新表格数据
+   */
+  onRefresh: () => void
   /**
    * 播放全部。分页时已加载的行并非完整列表，需要完整列表时由调用方注入；不传则播放已加载的行
    */
   playAll?: () => Promise<void>
 }
 
-const SongTableContext = React.createContext<SongTableContextValue>({})
+export const SongTableContext = React.createContext<SongTableContextValue>(null!)
+
+const columnHelper = createColumnHelper<typeof dataTableFeatures, Song>()
+const titleCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' })
 
 const columns = columnHelper.columns([
   columnHelper.display({
-    cell: BodyCellIndex,
-    header: HeaderCellIndex,
+    cell: CellBodyIndex,
+    header: CellHeaderIndex,
     id: 'index',
     meta: {
-      className: cn('w-12 text-center tabular-nums')
+      className: cn('w-12')
     }
   }),
   columnHelper.accessor('title', {
@@ -116,72 +118,23 @@ interface SongTableProps {
    */
   loadMoreRows?: () => Promise<void>
   /**
+   * 刷新时触发
+   */
+  onRefresh: () => void
+  /**
    * 播放全部。分页数据只包含已加载的行，需要完整列表时由调用方自行获取；不传则直接播放已加载的行
    */
   playAll?: () => Promise<void>
 }
 
-export function SongTable({ hasMore, loadMoreRows, playAll, songs }: SongTableProps) {
-  const contextValue = React.useMemo<SongTableContextValue>(() => ({ playAll }), [playAll])
+export function SongTable({ hasMore, loadMoreRows, playAll, songs, onRefresh }: SongTableProps) {
+  const contextValue = React.useMemo<SongTableContextValue>(() => ({ playAll, onRefresh }), [onRefresh, playAll])
 
   return (
     <SongTableContext value={contextValue}>
       <DataTable columns={columns} data={songs} hasMore={hasMore} loadMoreRows={loadMoreRows} />
+
+      <CellBodyIndexDialog />
     </SongTableContext>
-  )
-}
-
-function BodyCellIndex({ row }: CellContext<typeof dataTableFeatures, Song>) {
-  const setPlaylist = usePlayerStore(state => state.setPlaylist)
-
-  return (
-    <>
-      <span className="group-hover/row:hidden">{String(row.getDisplayIndex() + 1).padStart(2, '0')}</span>
-      <Button
-        aria-label="播放"
-        className="inline-flex not-group-hover/row:hidden"
-        size="icon"
-        variant="ghost"
-        onClick={() => {
-          setPlaylist([row.original])
-        }}
-      >
-        <PlayIcon />
-      </Button>
-    </>
-  )
-}
-
-function HeaderCellIndex() {
-  const rows = React.use(DataTableContext).rows as Song[]
-  const { playAll } = React.use(SongTableContext)
-
-  const setPlaylist = usePlayerStore(state => state.setPlaylist)
-
-  const [{ loading }, handlePlayAll] = useAsyncFn(async () => {
-    if (playAll) {
-      await playAll()
-      return
-    }
-
-    setPlaylist(rows)
-  }, [playAll, rows, setPlaylist])
-
-  return (
-    <>
-      <span className="group-hover/row:hidden">#</span>
-      <Button
-        aria-label="播放全部"
-        className="inline-flex not-group-hover/row:hidden"
-        disabled={rows.length === 0 || loading}
-        size="icon"
-        variant="ghost"
-        onClick={() => {
-          void handlePlayAll()
-        }}
-      >
-        {loading ? <Spinner /> : <PlayIcon />}
-      </Button>
-    </>
   )
 }

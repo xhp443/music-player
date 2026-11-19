@@ -69,6 +69,8 @@ pub fn run() {
             commands::playlist::save_playlist,
             commands::song::list_songs,
             commands::song::list_all_songs,
+            commands::song::get_song_tags,
+            commands::song::update_song_tags,
             commands::song_folder::list_song_folders,
             commands::song_folder::list_song_folder_songs,
             commands::statistics::get_library_statistics,

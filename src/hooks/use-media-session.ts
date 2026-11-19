@@ -1,5 +1,6 @@
-import { convertFileSrc } from '@tauri-apps/api/core'
 import React from 'react'
+
+import { convertFileSrc } from '@tauri-apps/api/core'
 import { useLatest } from 'react-use'
 
 import { Song } from '@/tauri/song'

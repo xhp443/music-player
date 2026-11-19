@@ -1,13 +1,14 @@
 'use client'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import React from 'react'
+import useSWR from 'swr'
+
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { cn } from 'cn'
 import { SearchIcon, XIcon } from 'lucide-react'
-import Image from 'next/image'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React from 'react'
-import useSWR from 'swr'
 import { useImmer } from 'use-immer'
 
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,8 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { listAlbums } from '@/tauri/album'
+
+import { GridLayout } from '../_components/grid-layout'
 
 export default function Page() {
   const router = useRouter()
@@ -75,13 +78,7 @@ export default function Page() {
       {!albums.length && state.keyword ? (
         <p className="py-16 text-center text-muted-foreground">没有找到匹配的专辑</p>
       ) : (
-        <div
-          className={cn(
-            'no-scrollbar grid scroll-fade-y auto-rows-max overflow-y-auto p-px',
-            'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4',
-            'xl:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:gap-6'
-          )}
-        >
+        <GridLayout>
           {albums.map(album => (
             <Card
               key={album.name}
@@ -126,7 +123,7 @@ export default function Page() {
               </CardHeader>
             </Card>
           ))}
-        </div>
+        </GridLayout>
       )}
     </div>
   )

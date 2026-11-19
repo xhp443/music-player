@@ -177,6 +177,19 @@ pub fn find_by_artist_name(connection: &Connection, name: &str) -> AppResult<Vec
     Ok(songs)
 }
 
+/// 按 id 查询单曲。
+pub fn find_by_id(connection: &Connection, id: i64) -> AppResult<Option<Song>> {
+    let song = connection
+        .query_row(
+            &format!("SELECT {SONG_COLUMNS} FROM songs WHERE id = ?1"),
+            params![id],
+            row_to_song,
+        )
+        .optional()?;
+
+    Ok(song)
+}
+
 /// 按文件路径查询增量扫描所需的信息。
 pub fn find_file_state(connection: &Connection, path: &str) -> AppResult<Option<SongFileState>> {
     let state = connection
@@ -244,6 +257,50 @@ pub fn upsert(connection: &Connection, song: &NewSong, scan_id: &str) -> AppResu
             song.channels,
             song.quality,
             scan_id,
+        ],
+    )?;
+
+    Ok(())
+}
+
+/// 标签被改写后回写歌曲元数据。
+///
+/// 不改所属目录与扫描标记，避免影响增量扫描对文件是否存在的判断。
+pub fn update_metadata(connection: &Connection, song: &NewSong) -> AppResult<()> {
+    connection.execute(
+        "UPDATE songs SET
+            title = ?2,
+            artist = ?3,
+            album = ?4,
+            duration_ms = ?5,
+            track_number = ?6,
+            file_size = ?7,
+            file_modified_at = ?8,
+            cover_path = ?9,
+            lyrics_path = ?10,
+            bitrate = ?11,
+            sample_rate = ?12,
+            bit_depth = ?13,
+            channels = ?14,
+            quality = ?15,
+            updated_at = datetime('now')
+         WHERE path = ?1",
+        params![
+            song.path,
+            song.title,
+            song.artist,
+            song.album,
+            song.duration_ms,
+            song.track_number,
+            song.file_size,
+            song.file_modified_at,
+            song.cover_path,
+            song.lyrics_path,
+            song.bitrate,
+            song.sample_rate,
+            song.bit_depth,
+            song.channels,
+            song.quality,
         ],
     )?;
 

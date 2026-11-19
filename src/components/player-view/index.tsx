@@ -1,12 +1,13 @@
 'use client'
 
+import React from 'react'
+import useSwr from 'swr'
+
 import { Dialog } from '@base-ui/react/dialog'
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { pick } from 'es-toolkit'
 import { ChevronUpIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import React from 'react'
-import useSwr from 'swr'
 import { useShallow } from 'zustand/shallow'
 
 import { StatusBarPlaceholder } from '@/components/status-bar'

@@ -1,8 +1,9 @@
 'use client'
 
+import React from 'react'
+
 import { mergeProps, useRender } from '@base-ui/react'
 import { cn } from 'cn'
-import React from 'react'
 
 import { parseLyric } from '@/lib/format'
 import { smoothScrollTo } from '@/lib/scroll'

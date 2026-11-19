@@ -1,11 +1,12 @@
 'use client'
 
-import { convertFileSrc } from '@tauri-apps/api/core'
-import { cn } from 'cn'
-import { FolderIcon, SearchIcon, XIcon } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import useSWR from 'swr'
+
+import { convertFileSrc } from '@tauri-apps/api/core'
+import { cn } from 'cn'
+import { FolderIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useImmer } from 'use-immer'
 
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,8 @@ import { ButtonGroup } from '@/components/ui/button-group'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { listSongFolders } from '@/tauri/song-folder'
+
+import { GridLayout } from '../_components/grid-layout'
 
 export default function Page() {
   const [state, setState] = useImmer({ keyword: '', search: '' })
@@ -71,13 +74,7 @@ export default function Page() {
       {!folders.length && state.keyword ? (
         <p className="py-16 text-center text-muted-foreground">没有找到匹配的文件夹</p>
       ) : (
-        <div
-          className={cn(
-            'no-scrollbar grid scroll-fade-y auto-rows-max overflow-y-auto p-px',
-            'grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4',
-            'xl:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] xl:gap-6'
-          )}
-        >
+        <GridLayout>
           {folders.map(folder => (
             <Link key={folder.path} href={`/folder/details?path=${encodeURIComponent(folder.path)}`}>
               <Card className="shadow not-xl:[--card-spacing:--spacing(2.5)]">
@@ -103,7 +100,7 @@ export default function Page() {
               </Card>
             </Link>
           ))}
-        </div>
+        </GridLayout>
       )}
     </div>
   )

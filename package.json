@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@hookform/resolvers": "catalog:",
     "@tanstack/react-table": "catalog:",
     "@tauri-apps/plugin-dialog": "catalog:",
     "@tauri-apps/plugin-fs": "catalog:",
@@ -32,6 +33,7 @@
     "next-themes": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
     "react-use": "catalog:",
     "react-window": "catalog:",
     "react-window-infinite-loader": "catalog:",
@@ -40,6 +42,7 @@
     "swr": "catalog:",
     "tw-animate-css": "catalog:",
     "use-immer": "catalog:",
+    "zod": "catalog:",
     "zustand": "catalog:"
   },
   "devDependencies": {
@@ -59,5 +62,5 @@
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.21.0"
 }

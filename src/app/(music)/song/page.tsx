@@ -1,10 +1,11 @@
 'use client'
 
+import React from 'react'
+import useSWRInfinite from 'swr/infinite'
+
 import { cn } from 'cn'
 import { SearchIcon, XIcon } from 'lucide-react'
-import React from 'react'
 import { toast } from 'sonner'
-import useSWRInfinite from 'swr/infinite'
 import { useImmer } from 'use-immer'
 
 import { SongTable } from '@/components/song-table'
@@ -22,6 +23,7 @@ export default function Page() {
   const {
     data = [],
     isLoading,
+    mutate,
     setSize
   } = useSWRInfinite(
     (pageIndex, previousPageData) => {
@@ -101,6 +103,9 @@ export default function Page() {
             }
           }}
           songs={songs}
+          onRefresh={() => {
+            void mutate()
+          }}
         />
       ) : (
         <p className="py-16 text-center text-muted-foreground">没有找到匹配的歌曲</p>

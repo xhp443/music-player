@@ -1,8 +1,9 @@
 'use client'
 
+import React from 'react'
+
 import { convertFileSrc } from '@tauri-apps/api/core'
 import { pick } from 'es-toolkit'
-import React from 'react'
 import { useShallow } from 'zustand/shallow'
 
 import { useAudio } from '@/hooks/use-audio'

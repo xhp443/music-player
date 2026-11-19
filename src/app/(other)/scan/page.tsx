@@ -1,10 +1,11 @@
 'use client'
 
-import { PlusIcon, XIcon } from 'lucide-react'
 import React from 'react'
+import useSWR from 'swr'
+
+import { PlusIcon, XIcon } from 'lucide-react'
 import { useAsyncFn } from 'react-use'
 import { toast } from 'sonner'
-import useSWR from 'swr'
 
 import { PageContainer } from '@/components/page-container'
 import { Button } from '@/components/ui/button'

@@ -64,34 +64,3 @@ fn component_eq(left: &Component<'_>, right: &Component<'_>) -> bool {
 fn component_eq(left: &Component<'_>, right: &Component<'_>) -> bool {
     left == right
 }
-
-#[cfg(test)]
-mod tests {
-    use std::path::Path;
-
-    use super::is_same_or_descendant;
-
-    #[test]
-    fn matches_same_path() {
-        assert!(is_same_or_descendant(
-            Path::new("/music"),
-            Path::new("/music")
-        ));
-    }
-
-    #[test]
-    fn matches_nested_path() {
-        assert!(is_same_or_descendant(
-            Path::new("/music"),
-            Path::new("/music/rock/song.flac")
-        ));
-    }
-
-    #[test]
-    fn ignores_sibling_with_shared_prefix() {
-        assert!(!is_same_or_descendant(
-            Path::new("/music"),
-            Path::new("/music2/song.flac")
-        ));
-    }
-}

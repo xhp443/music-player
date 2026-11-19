@@ -1,5 +1,7 @@
 'use client'
 
+import React from 'react'
+
 import {
   ColumnDef,
   createSortedRowModel,
@@ -18,7 +20,6 @@ import {
 import { cn } from 'cn'
 import { asyncNoop } from 'es-toolkit'
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, LucideIcon } from 'lucide-react'
-import React from 'react'
 import { useVirtualizer } from 'react-window'
 import { useInfiniteLoader } from 'react-window-infinite-loader'
 
@@ -137,7 +138,7 @@ export function DataTable<TData extends RowData>({ columns, data, hasMore = fals
       style={{ scrollPaddingTop: ROW_HEIGHT }}
     >
       <Table aria-rowcount={rows.length + 1} className="w-full table-fixed">
-        <TableHeader className="sticky top-0 bg-background">
+        <TableHeader className="sticky top-0 z-10 bg-background">
           <DataTableContext value={contextValue}>
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id} aria-rowindex={1} className="group/row">
@@ -159,29 +160,39 @@ export function DataTable<TData extends RowData>({ columns, data, hasMore = fals
           </DataTableContext>
         </TableHeader>
 
-        <TableBody ref={setTbody}>
-          {spaceBefore > 0 && <tr aria-hidden style={{ height: spaceBefore }} />}
+        {items.length > 0 ? (
+          <TableBody ref={setTbody}>
+            {spaceBefore > 0 && <tr aria-hidden style={{ height: spaceBefore }} />}
 
-          {items.map(({ index, size }) => {
-            const row = rows[index]
+            {items.map(({ index, size }) => {
+              const row = rows[index]
 
-            return (
-              <TableRow key={row.id} aria-rowindex={index + 2} className="group/row" style={{ height: size }}>
-                {row.getAllCells().map(cell => {
-                  const meta = columnMeta(cell.column.columnDef.meta)
+              return (
+                <TableRow key={row.id} aria-rowindex={index + 2} className="group/row" style={{ height: size }}>
+                  {row.getAllCells().map(cell => {
+                    const meta = columnMeta(cell.column.columnDef.meta)
 
-                  return (
-                    <TableCell key={cell.id} className={cn(meta.className, { 'pl-5': meta.enableSorting })}>
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  )
-                })}
-              </TableRow>
-            )
-          })}
+                    return (
+                      <TableCell key={cell.id} className={cn(meta.className, { 'pl-5': meta.enableSorting })}>
+                        <table.FlexRender cell={cell} />
+                      </TableCell>
+                    )
+                  })}
+                </TableRow>
+              )
+            })}
 
-          {spaceAfter > 0 && <tr aria-hidden style={{ height: spaceAfter }} />}
-        </TableBody>
+            {spaceAfter > 0 && <tr aria-hidden style={{ height: spaceAfter }} />}
+          </TableBody>
+        ) : (
+          <TableBody>
+            <TableRow className="bg-transparent!">
+              <TableCell colSpan={columns.length}>
+                <p className="flex h-20 items-center justify-center text-muted-foreground">没有数据</p>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        )}
       </Table>
     </div>
   )
@@ -235,7 +246,7 @@ function DataTableSortHeader<TData extends RowData>({
     >
       <table.FlexRender header={header} />
       <div
-        className={cn('flex items-center text-muted-foreground transition-opacity group-hover:opacity-100', {
+        className={cn('flex items-center text-muted-foreground transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100', {
           'opacity-0': aria === 'none'
         })}
       >

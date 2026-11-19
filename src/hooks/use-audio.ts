@@ -1,5 +1,6 @@
-import { clamp, noop } from 'es-toolkit'
 import React from 'react'
+
+import { clamp, noop } from 'es-toolkit'
 
 interface UseAudioOptions {
   /**

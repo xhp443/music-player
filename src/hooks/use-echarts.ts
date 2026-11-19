@@ -1,8 +1,9 @@
 'use client'
 
+import React from 'react'
+
 import { EChartsCoreOption } from 'echarts'
 import { EChartsType, init, use as register } from 'echarts/core'
-import React from 'react'
 
 interface UseEChartsOptions {
   extensions: Parameters<typeof register>[0]
