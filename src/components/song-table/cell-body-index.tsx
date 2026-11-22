@@ -23,7 +23,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePlayerStore } from '@/store/player'
-import { getSongTags, updateSongTags } from '@/tauri/song'
+import { getSongTags, SongTagPatch, updateSongTags } from '@/tauri/song'
 import { Song } from '@/tauri/song'
 
 import { SongTableContext } from '.'
@@ -91,15 +91,23 @@ const CellBodyIndexDialogContext = React.createContext<{
 export function CellBodyIndexDialog() {
   const actionsRef = React.useRef<DialogRootActions>(null)
 
+  const [key, setKey] = React.useState(0)
+
   return (
     <CellBodyIndexDialogContext value={{ actions: actionsRef }}>
-      <Dialog actionsRef={actionsRef} handle={handleDialog}>
+      <Dialog
+        actionsRef={actionsRef}
+        handle={handleDialog}
+        onOpenChange={newOpen => {
+          if (newOpen) {
+            setKey(Date.now())
+          }
+        }}
+      >
         {({ payload }) => {
-          if (!payload) return null
-
-          switch (payload.name) {
+          switch (payload?.name) {
             case 'tag-form':
-              return <TagForm key={payload.row.original.id} song={payload.row.original} />
+              return <TagForm key={key} song={payload.row.original} />
             default:
               return (
                 <DialogContent>
@@ -131,7 +139,7 @@ const formUpdateTagSchema = z.object({
   track_total: z.number().nullish(),
   year: z.string().nonempty().nullish()
 })
-type FormUpdateTag = z.infer<typeof formUpdateTagSchema>
+type FormUpdateTag = AssertContains<SongTagPatch, z.infer<typeof formUpdateTagSchema>>
 
 function TagForm({ song }: { song: Song }) {
   const { onRefresh } = React.use(SongTableContext)
@@ -161,12 +169,6 @@ function TagForm({ song }: { song: Song }) {
       toast.error(String(error))
     }
   }
-
-  React.useEffect(() => {
-    return () => {
-      form.clearErrors()
-    }
-  }, [form])
 
   return (
     <DialogContent className="max-w-2xl!">
