@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Music Player",
-  "version": "1.1.0",
+  "version": "../package.json",
   "identifier": "com.ovo.music-player",
   "build": {
     "frontendDist": "../out",
@@ -18,8 +18,8 @@
         "resizable": true,
         "fullscreen": false,
         "center": true,
-        "decorations": true,
-        "hiddenTitle": true
+        "decorations": false,
+        "transparent": true
       }
     ],
     "security": {
