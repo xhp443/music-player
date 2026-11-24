@@ -107,7 +107,7 @@ export default function Page() {
                   <span>{album.song_count} 首</span>
                   {[...album.artist].reverse().map((artist, index) => (
                     <React.Fragment key={artist}>
-                      {index > 0 ? ', ' : ' · '}
+                      {index > 0 ? '/' : ' · '}
                       <Link
                         className="link"
                         href={`/artist/details?name=${encodeURIComponent(artist)}`}

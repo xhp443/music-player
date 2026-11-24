@@ -87,6 +87,9 @@ fn scan_with_connection(
         summary.removed = song_repository::delete_unseen(connection, scan_id)?;
     }
 
+    // 文件被改动或删除后，旧艺术家可能已没有歌曲关联
+    song_repository::delete_orphan_artists(connection)?;
+
     Ok(summary)
 }
 

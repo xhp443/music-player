@@ -63,7 +63,7 @@ const columns = columnHelper.columns([
               <p className="truncate text-muted-foreground">
                 {song.artist.map((artist, index) => (
                   <React.Fragment key={artist}>
-                    {index > 0 && <span>, </span>}
+                    {index > 0 && <span>/</span>}
                     <Link className="link" href={`/artist/details?name=${encodeURIComponent(artist)}`}>
                       {artist}
                     </Link>

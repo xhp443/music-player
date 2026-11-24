@@ -11,7 +11,10 @@ use crate::error::{AppError, AppResult};
 const DATABASE_FILE_NAME: &str = "music.db";
 
 /// 数据库迁移脚本，必须按版本号递增排列。
-const MIGRATIONS: &[(u32, &str)] = &[(1, include_str!("../../migrations/0001_init.sql"))];
+const MIGRATIONS: &[(u32, &str)] = &[
+    (1, include_str!("../../migrations/0001_init.sql")),
+    (2, include_str!("../../migrations/0002_artists.sql")),
+];
 
 /// 全局共享的数据库句柄。
 ///

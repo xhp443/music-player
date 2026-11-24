@@ -1,5 +1,21 @@
 use serde::{Deserialize, Serialize};
 
+/// 多值艺术家字段的分隔符。
+///
+/// 音频标签仍以文本存放艺术家，分号是标签里的通行写法，
+/// 也不会像 ID3v2.3 的 `/` 那样把 `AC/DC` 这类名字拆开。
+pub const ARTIST_SEPARATOR: &str = "; ";
+
+/// 拆分标签里的多值艺术家字段。
+pub fn split_artist_names(value: &str) -> impl Iterator<Item = &str> {
+    let separator = if value.contains(';') { ';' } else { ',' };
+
+    value
+        .split(separator)
+        .map(str::trim)
+        .filter(|artist| !artist.is_empty())
+}
+
 /// 已入库的歌曲。
 #[derive(Debug, Clone, Serialize)]
 pub struct Song {
@@ -32,7 +48,7 @@ pub struct Song {
 #[derive(Debug)]
 pub struct NewSong {
     pub album: Option<String>,
-    pub artist: Option<String>,
+    pub artist: Vec<String>,
     pub bit_depth: Option<i64>,
     pub bitrate: Option<i64>,
     pub channels: Option<i64>,
@@ -83,7 +99,7 @@ pub struct SongTagPatch {
     pub album: Patch<String>,
     #[serde(default)]
     pub album_artist: Patch<String>,
-    /// 多值标签，写入时合并成一个逗号分隔的字符串
+    /// 多值标签，写入时合成分号分隔的单个字符串
     #[serde(default)]
     pub artist: Patch<Vec<String>>,
     #[serde(default)]
@@ -145,7 +161,7 @@ impl<T: ToString> Patch<T> {
 }
 
 impl Patch<Vec<String>> {
-    /// 多值标签合并成逗号分隔的单个值，与数据库里的存储方式保持一致。
+    /// 多值标签合并成单个值。
     pub fn to_joined(&self) -> Patch<String> {
         match self {
             Self::Keep => Patch::Keep,
@@ -156,7 +172,7 @@ impl Patch<Vec<String>> {
                     .map(|value| value.trim())
                     .filter(|value| !value.is_empty())
                     .collect::<Vec<_>>()
-                    .join(", "),
+                    .join(ARTIST_SEPARATOR),
             ),
         }
     }

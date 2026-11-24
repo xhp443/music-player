@@ -1,7 +1,7 @@
 use rusqlite::{Connection, params};
 
 use crate::{
-    database::song::split_artists,
+    database::song::artists_by_song_id,
     error::AppResult,
     models::statistics::{LibraryStatistics, PlayStatistics, QualityStatistics, TopSong},
 };
@@ -45,7 +45,6 @@ fn find_play(connection: &Connection) -> AppResult<PlayStatistics> {
         "SELECT
             songs.id,
             songs.title,
-            songs.artist,
             songs.cover_path,
             SUM(stats.play_count) AS play_count
          FROM song_play_stats AS stats
@@ -55,10 +54,10 @@ fn find_play(connection: &Connection) -> AppResult<PlayStatistics> {
          LIMIT ?1",
     )?;
 
-    let top_songs = statement
+    let mut top_songs = statement
         .query_map(params![TOP_SONG_LIMIT], |row| {
             Ok(TopSong {
-                artist: split_artists(row.get("artist")?),
+                artist: Vec::new(),
                 cover_path: row.get("cover_path")?,
                 play_count: row.get("play_count")?,
                 song_id: row.get("id")?,
@@ -66,6 +65,16 @@ fn find_play(connection: &Connection) -> AppResult<PlayStatistics> {
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    let song_ids = top_songs
+        .iter()
+        .map(|song| song.song_id)
+        .collect::<Vec<_>>();
+    let mut artists = artists_by_song_id(connection, &song_ids)?;
+
+    for song in &mut top_songs {
+        song.artist = artists.remove(&song.song_id).unwrap_or_default();
+    }
 
     Ok(PlayStatistics {
         today,

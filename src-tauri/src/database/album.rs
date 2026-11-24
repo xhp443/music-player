@@ -1,81 +1,45 @@
-use rusqlite::{Connection, params};
+use std::collections::HashMap;
 
-use crate::{error::AppResult, models::album::Album, utils::to_like_pattern};
+use rusqlite::{Connection, params, params_from_iter};
+
+use crate::{
+    database::{IN_CLAUSE_CHUNK, placeholders},
+    error::AppResult,
+    models::album::Album,
+    utils::to_like_pattern,
+};
 
 /// 查询专辑，可选按专辑名或艺术家搜索。
 pub fn find_all(connection: &Connection, keyword: Option<&str>) -> AppResult<Vec<Album>> {
     let pattern = keyword.map(to_like_pattern);
     let mut statement = connection.prepare(
-        "WITH RECURSIVE split_artists(album_name, remaining, artist_name) AS (
-            SELECT trim(album), artist || ',', NULL
-            FROM songs
-            WHERE album IS NOT NULL
-                AND trim(album) <> ''
-                AND artist IS NOT NULL
-
-            UNION ALL
-
-            SELECT
-                album_name,
-                substr(remaining, instr(remaining, ',') + 1),
-                trim(substr(remaining, 1, instr(remaining, ',') - 1))
-            FROM split_artists
-            WHERE remaining <> ''
-         ),
-         album_artists AS (
-            SELECT DISTINCT album_name, artist_name
-            FROM split_artists
-            WHERE artist_name <> ''
-         ),
-         album_summary AS (
-            SELECT
-                trim(album) AS name,
-                MIN(cover_path) AS cover_path,
-                COALESCE(SUM(duration_ms), 0) AS duration_ms,
-                COUNT(*) AS song_count
-            FROM songs
-            WHERE album IS NOT NULL
-                AND trim(album) <> ''
-            GROUP BY trim(album)
-         )
-         SELECT
-            album_summary.name,
-            (
-                SELECT group_concat(artist_name, ', ')
-                FROM (
-                    SELECT artist_name
-                    FROM album_artists
-                    WHERE album_name = album_summary.name
-                    ORDER BY artist_name COLLATE NOCASE
+        "SELECT
+            trim(album) AS name,
+            MIN(cover_path) AS cover_path,
+            COALESCE(SUM(duration_ms), 0) AS duration_ms,
+            COUNT(*) AS song_count
+         FROM songs
+         WHERE album IS NOT NULL
+            AND trim(album) <> ''
+            AND (
+                ?1 IS NULL
+                OR trim(album) LIKE ?1 ESCAPE '\\'
+                OR EXISTS (
+                    SELECT 1
+                    FROM song_artists
+                    INNER JOIN artists ON artists.id = song_artists.artist_id
+                    WHERE song_artists.song_id = songs.id
+                        AND artists.name LIKE ?1 ESCAPE '\\'
                 )
-            ) AS artist,
-            album_summary.cover_path,
-            album_summary.duration_ms,
-            album_summary.song_count
-         FROM album_summary
-         WHERE ?1 IS NULL
-            OR album_summary.name LIKE ?1 ESCAPE '\\'
-            OR EXISTS (
-                SELECT 1
-                FROM album_artists
-                WHERE album_name = album_summary.name
-                    AND artist_name LIKE ?1 ESCAPE '\\'
             )
-         ORDER BY album_summary.name COLLATE NOCASE",
+         GROUP BY trim(album)
+         ORDER BY name COLLATE NOCASE",
     )?;
 
-    let albums = statement
+    let mut albums = statement
         .query_map(params![pattern], |row| {
-            let artist: Option<String> = row.get("artist")?;
-
             Ok(Album {
-                artist: artist
-                    .unwrap_or_default()
-                    .split(',')
-                    .map(str::trim)
-                    .filter(|artist| !artist.is_empty())
-                    .map(str::to_owned)
-                    .collect(),
+                artist: Vec::new(),
                 cover_path: row.get("cover_path")?,
                 duration_ms: row.get("duration_ms")?,
                 name: row.get("name")?,
@@ -84,5 +48,46 @@ pub fn find_all(connection: &Connection, keyword: Option<&str>) -> AppResult<Vec
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
 
+    let names = albums
+        .iter()
+        .map(|album| album.name.clone())
+        .collect::<Vec<_>>();
+
+    let mut artists = find_artists(connection, &names)?;
+
+    for album in &mut albums {
+        album.artist = artists.remove(&album.name).unwrap_or_default();
+    }
+
     Ok(albums)
+}
+
+/// 按专辑名批量查询艺术家，保持名字排序。
+fn find_artists(
+    connection: &Connection,
+    album_names: &[String],
+) -> AppResult<HashMap<String, Vec<String>>> {
+    let mut artists: HashMap<String, Vec<String>> = HashMap::new();
+
+    for chunk in album_names.chunks(IN_CLAUSE_CHUNK) {
+        let mut statement = connection.prepare(&format!(
+            "SELECT DISTINCT trim(songs.album) AS album, artists.name
+             FROM songs
+             INNER JOIN song_artists ON song_artists.song_id = songs.id
+             INNER JOIN artists ON artists.id = song_artists.artist_id
+             WHERE songs.album IS NOT NULL
+                AND trim(songs.album) <> ''
+                AND trim(songs.album) IN ({placeholders})
+             ORDER BY artists.name COLLATE NOCASE",
+            placeholders = placeholders(chunk.len())
+        ))?;
+
+        let mut rows = statement.query(params_from_iter(chunk))?;
+
+        while let Some(row) = rows.next()? {
+            artists.entry(row.get(0)?).or_default().push(row.get(1)?);
+        }
+    }
+
+    Ok(artists)
 }

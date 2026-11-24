@@ -50,9 +50,6 @@ export type SongQuality = 'HQ' | 'HR' | 'SQ'
 export interface SongTagPatch {
   album?: null | string
   album_artist?: null | string
-  /**
-   * 多值标签，写入时合并成一个逗号分隔的字符串
-   */
   artist?: null | string[]
   comment?: null | string
   disk_number?: null | number

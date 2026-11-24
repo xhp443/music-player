@@ -1,7 +1,7 @@
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::{
-    database::song::{row_to_song, song_columns},
+    database::song::{attach_artists, row_to_song, song_columns},
     error::AppResult,
     models::playlist::PlaylistSnapshot,
 };
@@ -15,9 +15,11 @@ pub fn find_snapshot(connection: &Connection) -> AppResult<PlaylistSnapshot> {
         columns = song_columns("songs")
     ))?;
 
-    let songs = statement
+    let mut songs = statement
         .query_map([], row_to_song)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    attach_artists(connection, &mut songs)?;
 
     Ok(PlaylistSnapshot {
         current_song_id: find_current_song_id(connection)?,

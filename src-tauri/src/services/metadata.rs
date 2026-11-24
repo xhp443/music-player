@@ -13,14 +13,14 @@ use lofty::{
 use crate::{
     audio,
     error::{AppError, AppResult},
-    models::song::{Patch, SongTagPatch, SongTags},
+    models::song::{Patch, SongTagPatch, SongTags, split_artist_names},
 };
 
 /// 从音频文件里解析出的标签信息（不包含文件系统状态）。
 #[derive(Debug, Default)]
 pub struct TrackTags {
     pub album: Option<String>,
-    pub artist: Option<String>,
+    pub artist: Vec<String>,
     pub bit_depth: Option<i64>,
     pub bitrate: Option<i64>,
     pub channels: Option<i64>,
@@ -55,9 +55,7 @@ pub fn read(path: &Path, cover_dir: &Path) -> AppResult<TrackTags> {
         album: tag
             .and_then(|tag| tag.album())
             .map(|album| album.into_owned()),
-        artist: tag
-            .and_then(|tag| tag.artist())
-            .map(|artist| artist.into_owned()),
+        artist: tag.map(tag_artists).unwrap_or_default(),
         bit_depth,
         bitrate: properties.audio_bitrate().map(i64::from),
         channels: properties.channels().map(i64::from),
@@ -88,12 +86,10 @@ fn tag_number(tag: &Tag, key: ItemKey) -> Option<u32> {
 
 /// 读取全部艺术家。
 ///
-/// 多值标签会逐条返回；只有一个值时按逗号拆分，与数据库里的存储方式保持一致。
+/// 多值标签会逐条返回；单个值里还会按分隔符拆分。
 fn tag_artists(tag: &Tag) -> Vec<String> {
     tag.get_strings(ItemKey::TrackArtist)
-        .flat_map(|value| value.split(','))
-        .map(str::trim)
-        .filter(|artist| !artist.is_empty())
+        .flat_map(split_artist_names)
         .map(str::to_owned)
         .collect()
 }
