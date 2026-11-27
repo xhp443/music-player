@@ -21,8 +21,6 @@ export function Lyrics({ lyrics, render }: LyricsProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const activeLineRef = React.useRef<HTMLParagraphElement>(null)
 
-  // 鼠标是否停在歌词上：停住阅读时不打断用户
-  const hoveringRef = React.useRef(false)
   // 用户手动滚动后，延迟恢复自动跟随的计时器
   const resumeTimerRef = React.useRef<null | ReturnType<typeof setTimeout>>(null)
   // 是否已完成首次定位：首次用瞬时滚动，之后才用平滑滚动
@@ -70,23 +68,16 @@ export function Lyrics({ lyrics, render }: LyricsProps) {
     resumeTimerRef.current = null
   }, [])
 
-  // 用户滚动/触摸时暂停跟随，停止操作 3 秒后再定位一次
+  // 用户滚动/触摸时暂停跟随，停止操作 3 秒后恢复自动跟随
   const pauseFollowing = React.useCallback(() => {
     setPaused(true)
     cancelResume()
 
     resumeTimerRef.current = setTimeout(() => {
       resumeTimerRef.current = null
-
-      // 鼠标还在歌词上就只定位一次，避免持续跟随打断阅读
-      if (hoveringRef.current) {
-        scrollToActive()
-        return
-      }
-
       setPaused(false)
     }, 3000)
-  }, [cancelResume, scrollToActive])
+  }, [cancelResume])
 
   // 卸载时清理未触发的计时器
   React.useEffect(() => cancelResume, [cancelResume])
@@ -146,7 +137,6 @@ export function Lyrics({ lyrics, render }: LyricsProps) {
 
   const defaultsProps = React.useMemo<useRender.ElementProps<'div'>>(
     () => ({
-      className: cn('no-scrollbar grid h-full scroll-fade-y gap-4 overflow-y-auto py-[50cqh] text-base lg:text-lg 2xl:gap-6 2xl:text-2xl'),
       children: lyrics?.map((line, index) => (
         <p
           key={index}
@@ -159,20 +149,17 @@ export function Lyrics({ lyrics, render }: LyricsProps) {
           {line.text}
         </p>
       )),
+      className: cn('no-scrollbar grid h-full scroll-fade-y gap-4 overflow-y-auto py-[50cqh] text-base lg:text-lg 2xl:gap-6 2xl:text-2xl', {
+        'cursor-default select-none': !paused
+      }),
       onTouchMove: pauseFollowing,
       onWheel: pauseFollowing,
-      onPointerEnter: () => {
-        hoveringRef.current = true
-        cancelResume()
-        setPaused(true)
-      },
       onPointerLeave: () => {
-        hoveringRef.current = false
         cancelResume()
         setPaused(false)
       }
     }),
-    [activeIndex, cancelResume, lyrics, pauseFollowing]
+    [activeIndex, cancelResume, lyrics, pauseFollowing, paused]
   )
 
   return useRender({
@@ -180,6 +167,9 @@ export function Lyrics({ lyrics, render }: LyricsProps) {
     // eslint-disable-next-line react-hooks/refs
     props: mergeProps<'div'>(defaultsProps, {}),
     ref: scrollRef,
-    render
+    render,
+    state: {
+      slot: 'lyrics'
+    }
   })
 }
