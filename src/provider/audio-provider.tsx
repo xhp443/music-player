@@ -17,6 +17,12 @@ import { recordSongPlay } from '@/tauri/statistics'
  */
 const PLAY_COUNT_THRESHOLD = 30
 
+/**
+ * 单次进度更新允许计入的最大增量（秒）。
+ * `timeupdate` 大约每 250ms 触发一次，增量明显更大时说明是拖动进度，不算收听时长。
+ */
+const MAX_PLAY_DELTA = 2
+
 interface PlayerAudio {
   playing: boolean
   /**
@@ -83,6 +89,11 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
     }
   })
 
+  // 同步到系统媒体控制（系统媒体面板、锁屏、耳机线控）
+  useMediaSession({ currentTime, duration, next, pause, play, playing, prev, seek, song })
+  // 系统媒体键由 Rust 侧全局快捷键转发，媒体会话没激活时也能用
+  useMediaKeys({ next, pause, prev, seek, toggle })
+
   // 选中新的播放列表后自动播放
   React.useEffect(() => {
     if (playSignal === 0) return
@@ -90,25 +101,42 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
     void play()
   }, [play, playSignal])
 
-  // 同步到系统媒体控制（系统媒体面板、锁屏、耳机线控）
-  useMediaSession({ currentTime, duration, next, pause, play, playing, prev, seek, song })
-
-  // 系统媒体键由 Rust 侧全局快捷键转发，媒体会话没激活时也能用
-  useMediaKeys({ next, pause, prev, seek, toggle })
-
   /**
    * 已经计入播放统计的歌曲。
    * 切歌后歌曲 id 变化即可再次计数，同一首歌连续循环播放只算一次。
    */
   const countedSongRef = React.useRef<null | number>(null)
+  /**
+   * 当前歌曲的收听统计：`played` 为累计实际播放的秒数，`lastTime` 用来计算两次进度之间的增量。
+   * 切歌时重置，避免把上一首的时长算进来。
+   */
+  const playStatsRef = React.useRef({ lastTime: 0, played: 0, songId: null as null | number })
 
   React.useEffect(() => {
-    if (!song || countedSongRef.current === song.id) return
+    if (!song) return
+
+    const stats = playStatsRef.current
+
+    if (stats.songId !== song.id) {
+      stats.songId = song.id
+      stats.played = 0
+      stats.lastTime = currentTime
+    }
+
+    if (countedSongRef.current === song.id) return
+
+    const delta = currentTime - stats.lastTime
+    stats.lastTime = currentTime
+
+    // 拖动进度会产生一次很大的跳变，只有正常播放的小增量才计入
+    if (delta > 0 && delta <= MAX_PLAY_DELTA) {
+      stats.played += delta
+    }
 
     // 短音频按半首歌计，避免时长不足 30 秒的音频永远统计不到
     const threshold = duration > 0 ? Math.min(PLAY_COUNT_THRESHOLD, duration / 2) : PLAY_COUNT_THRESHOLD
 
-    if (currentTime < threshold) return
+    if (stats.played < threshold) return
 
     countedSongRef.current = song.id
 
