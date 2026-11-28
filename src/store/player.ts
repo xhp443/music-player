@@ -186,7 +186,7 @@ export const usePlayerStore = create<PlayerStore>()(
     },
 
     next: () => {
-      const { currentIndex, nextQueue, playlist, playMode, playOrder, playSignal } = get()
+      const { currentIndex, nextQueue, playlist, playOrder, playSignal } = get()
       const count = playOrder.length
 
       if (count === 0) return
@@ -229,17 +229,18 @@ export const usePlayerStore = create<PlayerStore>()(
         return
       }
 
-      // 播放到队列末尾，再次打乱歌曲顺序
-      if (playMode === 'random') {
-        const currentSongIndex = playOrder[currentIndex]
-        const remaining = range(count).filter(index => index !== currentSongIndex)
-        set({
-          currentIndex: 0,
-          playOrder: [currentSongIndex, ...shuffle(remaining)],
-          playSignal: playSignal + 1
-        })
-        return
-      }
+      // 播放到队列末尾，重新打乱歌曲顺序
+      // if (playMode === 'random') {
+      //   const currentSongIndex = playOrder[currentIndex]
+      //   const remaining = range(count).filter(index => index !== currentSongIndex)
+      //   set({
+      //     // 当前歌曲留在队首当「上一首」，从新队列的第一首接着播，避免又停在当前这首上
+      //     currentIndex: Math.min(1, count - 1),
+      //     playOrder: [currentSongIndex, ...shuffle(remaining)],
+      //     playSignal: playSignal + 1
+      //   })
+      //   return
+      // }
 
       set({
         currentIndex: 0,
