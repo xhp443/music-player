@@ -94,7 +94,7 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
   // 系统媒体键由 Rust 侧全局快捷键转发，媒体会话没激活时也能用
   useMediaKeys({ next, pause, prev, seek, toggle })
 
-  // 选中新的播放列表后自动播放
+  // 切歌、选择新播放列表后自动播放：这些动作会递增 playSignal
   React.useEffect(() => {
     if (playSignal === 0) return
 
@@ -158,13 +158,7 @@ export function AudioProvider({ children }: React.PropsWithChildren) {
     [pause, play, playing, seek, setVolume, toggle, volume]
   )
 
-  const progress = React.useMemo<PlayerProgress>(
-    () => ({
-      currentTime,
-      duration
-    }),
-    [currentTime, duration]
-  )
+  const progress = React.useMemo<PlayerProgress>(() => ({ currentTime, duration }), [currentTime, duration])
 
   return (
     <AudioContext value={audio}>

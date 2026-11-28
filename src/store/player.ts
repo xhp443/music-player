@@ -23,7 +23,7 @@ export interface PlayerStore {
    */
   playOrder: number[]
   /**
-   * 播放请求计数。变化时表示需要开始播放，例如选中新的播放列表
+   * 播放请求计数。递增表示需要开始播放：选择新的播放列表，或者切换到别的歌曲
    *
    * @default 0
    */
@@ -186,7 +186,7 @@ export const usePlayerStore = create<PlayerStore>()(
     },
 
     next: () => {
-      const { currentIndex, nextQueue, playlist, playMode, playOrder } = get()
+      const { currentIndex, nextQueue, playlist, playMode, playOrder, playSignal } = get()
       const count = playOrder.length
 
       if (count === 0) return
@@ -213,7 +213,8 @@ export const usePlayerStore = create<PlayerStore>()(
           currentIndex: insertIndex,
           nextQueue: nextQueue.slice(1),
           playlist: nextPlaylist,
-          playOrder: [...remainingOrder.slice(0, insertIndex), queuedIndex, ...remainingOrder.slice(insertIndex)]
+          playOrder: [...remainingOrder.slice(0, insertIndex), queuedIndex, ...remainingOrder.slice(insertIndex)],
+          playSignal: playSignal + 1
         })
 
         return
@@ -221,7 +222,10 @@ export const usePlayerStore = create<PlayerStore>()(
 
       // 单曲循环不影响手动下一首
       if (currentIndex < count - 1) {
-        set({ currentIndex: currentIndex + 1 })
+        set({
+          currentIndex: currentIndex + 1,
+          playSignal: playSignal + 1
+        })
         return
       }
 
@@ -231,29 +235,39 @@ export const usePlayerStore = create<PlayerStore>()(
         const remaining = range(count).filter(index => index !== currentSongIndex)
         set({
           currentIndex: 0,
-          playOrder: [currentSongIndex, ...shuffle(remaining)]
+          playOrder: [currentSongIndex, ...shuffle(remaining)],
+          playSignal: playSignal + 1
         })
         return
       }
 
-      set({ currentIndex: 0 })
+      set({
+        currentIndex: 0,
+        playSignal: playSignal + 1
+      })
     },
     prev: () => {
-      const { currentIndex, playOrder } = get()
+      const { currentIndex, playOrder, playSignal } = get()
       const count = playOrder.length
 
       if (count === 0) return
 
-      set({ currentIndex: currentIndex > 0 ? currentIndex - 1 : count - 1 })
+      set({
+        currentIndex: currentIndex > 0 ? currentIndex - 1 : count - 1,
+        playSignal: playSignal + 1
+      })
     },
     setCurrentIndex: index => {
-      const { playOrder } = get()
+      const { playOrder, playSignal } = get()
       const count = playOrder.length
 
-      set({ currentIndex: count > 0 ? clamp(index, 0, count - 1) : 0 })
+      set({
+        currentIndex: count > 0 ? clamp(index, 0, count - 1) : 0,
+        playSignal: playSignal + 1
+      })
     },
     setCurrentSong: id => {
-      const { playlist, playOrder } = get()
+      const { playlist, playOrder, playSignal } = get()
 
       const playlistIndex = playlist.findIndex(song => song.id === id)
       if (playlistIndex === -1) return
@@ -261,7 +275,10 @@ export const usePlayerStore = create<PlayerStore>()(
       const currentIndex = playOrder.indexOf(playlistIndex)
       if (currentIndex === -1) return
 
-      set({ currentIndex })
+      set({
+        currentIndex,
+        playSignal: playSignal + 1
+      })
     }
   }))
 )
