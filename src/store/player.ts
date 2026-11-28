@@ -13,6 +13,10 @@ export interface PlayerStore {
    * 当前歌曲在 `playOrder` 中的位置
    */
   currentIndex: number
+  /**
+   * 「下一首播放」队列。后添加的先播，且不随播放模式变化
+   */
+  nextQueue: Song[]
   playlist: Song[]
   /**
    * 当前播放顺序，元素是 `playlist` 的 index。动态维护内容，实现随机播放
@@ -38,6 +42,11 @@ export interface PlayerStore {
   setPlaylist: (playlist: Song[]) => void
   setPlayMode: (mode: PlayMode) => void
 
+  /**
+   * 添加到「下一首播放」。当前没有播放队列时会直接开始播放
+   */
+  addNext: (song: Song) => void
+
   next: () => void
   prev: () => void
   setCurrentIndex: (index: number) => void
@@ -60,6 +69,7 @@ export const usePlayerStore = create<PlayerStore>()(
     volume: 1,
 
     currentIndex: 0,
+    nextQueue: [],
     playlist: [],
     playOrder: [],
     playSignal: 0,
@@ -67,7 +77,7 @@ export const usePlayerStore = create<PlayerStore>()(
     setVolume: volume => set({ volume: clamp(volume, 0, 1) }),
 
     removeFromPlaylist: id => {
-      const { currentIndex, playlist, playOrder } = get()
+      const { currentIndex, nextQueue, playlist, playOrder } = get()
 
       const playlistIndex = playlist.findIndex(song => song.id === id)
       if (playlistIndex === -1) return
@@ -92,6 +102,8 @@ export const usePlayerStore = create<PlayerStore>()(
 
       set({
         currentIndex: clamp(nextCurrentIndex, 0, Math.max(nextPlayOrder.length - 1, 0)),
+        // 手动移除的歌曲不该再被「下一首播放」插回来
+        nextQueue: nextQueue.filter(song => song.id !== id),
         playlist: nextPlaylist,
         playOrder: nextPlayOrder
       })
@@ -119,6 +131,8 @@ export const usePlayerStore = create<PlayerStore>()(
 
       set({
         currentIndex: 0,
+        // 换成新的播放队列，之前的「下一首播放」作废
+        nextQueue: [],
         playlist,
         playOrder: playMode === 'random' ? shuffle(indexOrder) : indexOrder,
         playSignal: playSignal + 1
@@ -158,11 +172,52 @@ export const usePlayerStore = create<PlayerStore>()(
       set({ playMode })
     },
 
+    addNext: song => {
+      const { nextQueue, playOrder, setPlaylist } = get()
+
+      // 没有播放队列时不存在「下一首」，直接开始播放
+      if (playOrder.length === 0) {
+        setPlaylist([song])
+        return
+      }
+
+      // 后添加的排在最前，next 时先取到
+      set({ nextQueue: [song, ...nextQueue] })
+    },
+
     next: () => {
-      const { currentIndex, playMode, playOrder } = get()
+      const { currentIndex, nextQueue, playlist, playMode, playOrder } = get()
       const count = playOrder.length
 
       if (count === 0) return
+
+      // 「下一首播放」优先，不参与随机打乱和循环
+      const queued = nextQueue[0]
+
+      if (queued) {
+        const currentSongIndex = playOrder[currentIndex]
+        let nextPlaylist = playlist
+        let queuedIndex = playlist.findIndex(song => song.id === queued.id)
+
+        // 不在队列里，或者就是正在播放的这一项：追加一份，免得挪动当前播放位置
+        if (queuedIndex === -1 || queuedIndex === currentSongIndex) {
+          nextPlaylist = [...playlist, queued]
+          queuedIndex = nextPlaylist.length - 1
+        }
+
+        // 已在队列中的先摘掉，再插到当前歌曲之后
+        const remainingOrder = playOrder.filter(index => index !== queuedIndex)
+        const insertIndex = remainingOrder.indexOf(currentSongIndex) + 1
+
+        set({
+          currentIndex: insertIndex,
+          nextQueue: nextQueue.slice(1),
+          playlist: nextPlaylist,
+          playOrder: [...remainingOrder.slice(0, insertIndex), queuedIndex, ...remainingOrder.slice(insertIndex)]
+        })
+
+        return
+      }
 
       // 单曲循环不影响手动下一首
       if (currentIndex < count - 1) {

@@ -26,7 +26,7 @@ export function StatusBar() {
 
   const { canSwitch, next, prev, song } = usePlayerStore(
     useShallow(state => ({
-      canSwitch: state.playOrder.length > 1,
+      canSwitch: state.playOrder.length > 1 || state.nextQueue.length > 0,
       song: state.playlist[state.playOrder[state.currentIndex]],
       ...pick(state, ['next', 'prev'])
     }))

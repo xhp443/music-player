@@ -9,16 +9,24 @@ import { Dialog as DialogPrimitive, DialogRootActions } from '@base-ui/react/dia
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CellContext } from '@tanstack/react-table'
 import { convertFileSrc } from '@tauri-apps/api/core'
-import { isNotNil, pickBy, uniq } from 'es-toolkit'
-import { EllipsisIcon, FilePenLineIcon, PlayIcon } from 'lucide-react'
+import { isNotNil, pick, pickBy, uniq } from 'es-toolkit'
+import { EllipsisIcon, FilePenLineIcon, ListPlusIcon, PlayIcon } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useShallow } from 'zustand/shallow'
 
-import { dataTableFeatures } from '@/components/data-table'
+import { DataTableContext, dataTableFeatures } from '@/components/data-table'
 import { Button } from '@/components/ui/button'
 import { Combobox, ComboboxChip, ComboboxChips, ComboboxChipsInput, ComboboxValue } from '@/components/ui/combobox'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -36,7 +44,9 @@ interface DialogHandlePayload {
 const handleDialog = DialogPrimitive.createHandle<DialogHandlePayload>()
 
 export function CellBodyIndex({ row }: CellContext<typeof dataTableFeatures, Song>) {
-  const setPlaylist = usePlayerStore(state => state.setPlaylist)
+  const rows = React.use(DataTableContext).rows as Song[]
+
+  const { addNext, setPlaylist } = usePlayerStore(useShallow(state => pick(state, ['setPlaylist', 'addNext'])))
 
   return (
     <div className="relative flex items-center justify-center">
@@ -63,6 +73,17 @@ export function CellBodyIndex({ row }: CellContext<typeof dataTableFeatures, Son
               <PlayIcon /> 播放
             </DropdownMenuItem>
             <DropdownMenuItem
+              onClick={() => {
+                addNext(row.original)
+                toast.success('已添加到下一首播放')
+              }}
+            >
+              <ListPlusIcon /> 下一首播放
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuItem
               nativeButton
               render={
                 <DialogTrigger className="w-full" handle={handleDialog} payload={{ name: 'tag-form', row }}>
@@ -74,7 +95,7 @@ export function CellBodyIndex({ row }: CellContext<typeof dataTableFeatures, Son
         </DropdownMenuContent>
       </DropdownMenu>
       <span className="tabular-nums group-hover/row:hidden peer-focus-visible:hidden peer-aria-expanded:hidden">
-        {String(row.getDisplayIndex() + 1).padStart(2, '0')}
+        {String(row.getDisplayIndex() + 1).padStart(String(rows.length).length, '0')}
       </span>
     </div>
   )
@@ -98,10 +119,9 @@ export function CellBodyIndexDialog() {
       <Dialog
         actionsRef={actionsRef}
         handle={handleDialog}
-        onOpenChange={newOpen => {
-          if (newOpen) {
-            setKey(Date.now())
-          }
+        onOpenChangeComplete={newOpen => {
+          if (newOpen) return
+          setKey(Date.now())
         }}
       >
         {({ payload }) => {

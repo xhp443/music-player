@@ -131,15 +131,15 @@ export function DataTable<TData extends RowData>({ columns, data, hasMore = fals
   const spaceAfter = last ? totalSize - last.offset - last.size : 0
 
   return (
-    <div
-      ref={setScrollElement}
-      className="no-scrollbar size-full scroll-fade-b overflow-y-auto"
-      data-slot="data-table"
-      style={{ scrollPaddingTop: ROW_HEIGHT }}
-    >
-      <Table aria-rowcount={rows.length + 1} className="w-full table-fixed">
-        <TableHeader className="sticky top-0 z-10 bg-background">
-          <DataTableContext value={contextValue}>
+    <DataTableContext value={contextValue}>
+      <div
+        ref={setScrollElement}
+        className="no-scrollbar size-full scroll-fade-b overflow-y-auto"
+        data-slot="data-table"
+        style={{ scrollPaddingTop: ROW_HEIGHT }}
+      >
+        <Table aria-rowcount={rows.length + 1} className="w-full table-fixed">
+          <TableHeader className="sticky top-0 z-10 bg-background">
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id} aria-rowindex={1} className="group/row">
                 {headerGroup.headers.map(header => {
@@ -157,44 +157,44 @@ export function DataTable<TData extends RowData>({ columns, data, hasMore = fals
                 })}
               </TableRow>
             ))}
-          </DataTableContext>
-        </TableHeader>
+          </TableHeader>
 
-        {items.length > 0 ? (
-          <TableBody ref={setTbody}>
-            {spaceBefore > 0 && <tr aria-hidden style={{ height: spaceBefore }} />}
+          {items.length > 0 ? (
+            <TableBody ref={setTbody}>
+              {spaceBefore > 0 && <tr aria-hidden style={{ height: spaceBefore }} />}
 
-            {items.map(({ index, size }) => {
-              const row = rows[index]
+              {items.map(({ index, size }) => {
+                const row = rows[index]
 
-              return (
-                <TableRow key={row.id} aria-rowindex={index + 2} className="group/row" style={{ height: size }}>
-                  {row.getAllCells().map(cell => {
-                    const meta = columnMeta(cell.column.columnDef.meta)
+                return (
+                  <TableRow key={row.id} aria-rowindex={index + 2} className="group/row" style={{ height: size }}>
+                    {row.getAllCells().map(cell => {
+                      const meta = columnMeta(cell.column.columnDef.meta)
 
-                    return (
-                      <TableCell key={cell.id} className={cn(meta.className, { 'pl-5': meta.enableSorting })}>
-                        <table.FlexRender cell={cell} />
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              )
-            })}
+                      return (
+                        <TableCell key={cell.id} className={cn(meta.className, { 'pl-5': meta.enableSorting })}>
+                          <table.FlexRender cell={cell} />
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                )
+              })}
 
-            {spaceAfter > 0 && <tr aria-hidden style={{ height: spaceAfter }} />}
-          </TableBody>
-        ) : (
-          <TableBody>
-            <TableRow className="bg-transparent!">
-              <TableCell colSpan={columns.length}>
-                <p className="flex h-20 items-center justify-center text-muted-foreground">没有数据</p>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        )}
-      </Table>
-    </div>
+              {spaceAfter > 0 && <tr aria-hidden style={{ height: spaceAfter }} />}
+            </TableBody>
+          ) : (
+            <TableBody>
+              <TableRow className="bg-transparent!">
+                <TableCell colSpan={columns.length}>
+                  <p className="flex h-20 items-center justify-center text-muted-foreground">没有数据</p>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          )}
+        </Table>
+      </div>
+    </DataTableContext>
   )
 }
 

@@ -118,7 +118,7 @@ interface SongTableProps {
    */
   loadMoreRows?: () => Promise<void>
   /**
-   * 刷新时触发
+   * 刷新表格数据
    */
   onRefresh: () => void
   /**
