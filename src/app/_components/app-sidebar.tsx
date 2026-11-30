@@ -4,12 +4,24 @@ import Link from 'next/link'
 import React from 'react'
 
 import { cn } from 'cn'
-import { ChartPieIcon, Disc2Icon, EighthNotesIcon, FolderIcon, MicVocalIcon, ScanSearchIcon, SettingsIcon } from 'lucide-react'
+import { isNull } from 'es-toolkit'
+import {
+  ChartPieIcon,
+  Disc2Icon,
+  EighthNotesIcon,
+  FolderIcon,
+  MicVocalIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ScanSearchIcon,
+  SettingsIcon
+} from 'lucide-react'
 import { usePathname } from 'next/navigation'
 
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -17,7 +29,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar'
 
@@ -47,33 +58,21 @@ const NAV_GROUPS = [
 
 export function AppSidebar() {
   const pathname = usePathname()
-  const { open } = useSidebar()
+  const { open, toggleSidebar } = useSidebar()
 
   return (
     <Sidebar collapsible="icon">
       <SidebarContent className="mt-2">
         {NAV_GROUPS.map(group => (
-          <SidebarGroup key={group.title}>
-            <SidebarGroupLabel
-              className={cn({
-                'pointer-events-none': !open
-              })}
-            >
-              {group.title}
-            </SidebarGroupLabel>
+          <SidebarGroup key={group.title} className="overflow-clip">
+            <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-1">
                 {group.items.map(item => (
                   <SidebarMenuItem key={item.title} className="has-focus-visible:z-10">
                     <SidebarMenuButton isActive={pathname === item.url} render={<Link href={item.url} />} tooltip={item.title}>
                       {item.icon}
-                      <span
-                        className={cn('text-clip!', 'transition-all transition-discrete duration-300', {
-                          'hidden opacity-0': !open
-                        })}
-                      >
-                        {item.title}
-                      </span>
+                      <SidebarMenuButtonText open={open}>{item.title}</SidebarMenuButtonText>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -82,22 +81,65 @@ export function AppSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
-      <SidebarRail />
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton tooltip={open ? '收起' : '展开'} onClick={toggleSidebar}>
+              {open ? <PanelLeftClose /> : <PanelLeftOpen />}
+              <SidebarMenuButtonText open={open}>{open ? '收起' : '展开'}</SidebarMenuButtonText>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   )
 }
 
 export function AppSidebarProvider({ children }: React.PropsWithChildren) {
+  const [open, setOpen] = React.useState<boolean | null>(null)
+
+  React.useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(document.cookie.includes('sidebar_state=true'))
+  }, [])
+
+  if (isNull(open)) return null
+
   return (
     <SidebarProvider
       className="w-auto"
+      open={open}
       style={
         {
           '--sidebar-width': '10rem'
         } as React.CSSProperties
       }
+      onOpenChange={setOpen}
     >
       {children}
     </SidebarProvider>
+  )
+}
+
+function SidebarMenuButtonText({
+  className,
+  open,
+  ...props
+}: React.ComponentProps<'span'> & {
+  open: boolean
+}) {
+  return (
+    <span
+      className={cn(
+        'text-clip!',
+        'opacity-100 transition-all transition-discrete duration-300 starting:opacity-0',
+        {
+          'hidden opacity-0': !open
+        },
+        className
+      )}
+      {...props}
+    />
   )
 }

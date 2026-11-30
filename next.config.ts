@@ -7,6 +7,9 @@ export default {
   assetPrefix: isProd ? undefined : `http://${internalHost}:3000`,
   output: 'export',
   reactCompiler: true,
+  devIndicators: {
+    position: 'bottom-right'
+  },
   images: {
     unoptimized: true
   }
