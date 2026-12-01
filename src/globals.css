@@ -1,5 +1,4 @@
 @import './shadcn.css';
-@import 'shadcn/tailwind.css';
 
 @source './**/*.{ts,tsx}';
 

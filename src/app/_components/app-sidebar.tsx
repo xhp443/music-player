@@ -62,7 +62,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarContent className="mt-2">
+      <SidebarContent>
         {NAV_GROUPS.map(group => (
           <SidebarGroup key={group.title} className="overflow-clip">
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
@@ -108,7 +108,6 @@ export function AppSidebarProvider({ children }: React.PropsWithChildren) {
 
   return (
     <SidebarProvider
-      className="w-auto"
       open={open}
       style={
         {

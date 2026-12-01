@@ -31,8 +31,10 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       <body className="flex h-full">
         <DisableContextMenu />
         <PlaylistPersistence />
+
         <ThemeProvider>
           <Toaster position="top-center" />
+
           <SWRConfig
             value={{
               revalidateOnFocus: false,
@@ -42,12 +44,13 @@ export default function Layout({ children }: LayoutProps<'/'>) {
             <TooltipProvider delay={600}>
               <AppSidebarProvider>
                 <AppSidebar />
+                <div className="flex w-full flex-col">
+                  <AppTitlebar />
+                  <main className="size-full overflow-hidden px-4 py-6">{children}</main>
+                  <StatusBarPlaceholder offset={-24} />
+                </div>
               </AppSidebarProvider>
-              <div className="flex w-full flex-col">
-                <AppTitlebar />
-                <div className="size-full overflow-hidden px-4 py-6">{children}</div>
-                <StatusBarPlaceholder offset={-24} />
-              </div>
+
               <AudioProvider>
                 <StatusBar />
               </AudioProvider>

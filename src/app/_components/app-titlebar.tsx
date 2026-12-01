@@ -49,7 +49,7 @@ export function AppTitlebar() {
   }
 
   return (
-    <div data-tauri-drag-region className="flex h-titlebar shrink-0 items-center px-4" data-slot="app-titlebar">
+    <header data-tauri-drag-region className="flex h-titlebar shrink-0 items-center px-4" data-slot="app-titlebar">
       <Tooltip>
         <TooltipTrigger
           render={
@@ -126,6 +126,6 @@ export function AppTitlebar() {
           <TooltipContent side="bottom">关闭</TooltipContent>
         </Tooltip>
       </div>
-    </div>
+    </header>
   )
 }
